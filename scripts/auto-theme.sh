@@ -129,7 +129,9 @@ CURRENT=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)
 # Determine target mode
 if [[ "$NOW" > "$DAY_START" || "$NOW" == "$DAY_START" ]] && [[ "$NOW" < "$DAY_END" ]]; then
     WANT_THEME="$LIGHT_THEME"
-    WANT_MODE="default"
+    # "prefer-light", not "default": the portal reads "default" as «no preference», and browsers that
+    # follow the system (Chromium, Yandex Browser) then keep the dark scheme they had at night
+    WANT_MODE="prefer-light"
     WANT_TERM_PROFILE="$TERM_PROFILE_LIGHT"
     WANT_ICON="$ICON_DAY"
     WANT_TOOLTIP="$S_TOOLTIP_DAY"
@@ -163,4 +165,11 @@ if [ "$CURRENT" != "$WANT_THEME" ]; then
     fi
 else
     terminator_switch "$WANT_TERM_PROFILE"
+    # The theme name is right but color-scheme may have drifted (another tool, an older version that
+    # set "default"): every scheduled run puts it back, so a drift lasts one run at most
+    current_mode=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")
+    if [ -n "$current_mode" ] && [ "$current_mode" != "$WANT_MODE" ]; then
+        echo ">>> color-scheme $current_mode -> $WANT_MODE"
+        gsettings set org.gnome.desktop.interface color-scheme "$WANT_MODE" 2>/dev/null
+    fi
 fi
