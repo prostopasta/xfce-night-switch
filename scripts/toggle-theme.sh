@@ -97,7 +97,7 @@ CURRENT=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)
 
 case "${1:-toggle}" in
     light)
-        apply_theme "$LIGHT_THEME" "default" "$TERM_PROFILE_LIGHT" \
+        apply_theme "$LIGHT_THEME" "prefer-light" "$TERM_PROFILE_LIGHT" \
             "$ICON_DAY" "$S_TOOLTIP_DAY"
         echo "light" > "$MANUAL_OVERRIDE"
         apply_dimming "light"
@@ -112,7 +112,7 @@ case "${1:-toggle}" in
         ;;
     toggle)
         if [ "$CURRENT" = "$DARK_THEME" ]; then
-            apply_theme "$LIGHT_THEME" "default" "$TERM_PROFILE_LIGHT" \
+            apply_theme "$LIGHT_THEME" "prefer-light" "$TERM_PROFILE_LIGHT" \
                 "$ICON_DAY" "$S_TOOLTIP_DAY"
             echo "light" > "$MANUAL_OVERRIDE"
             apply_dimming "light"
